@@ -13,14 +13,14 @@ import com.itextpdf.text.pdf.PdfWriter
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
-import java.util.*
+import java.util.UUID
 
 
 class Utility {
 
     companion object {
 
-        fun getBitmapFromView(view: View): Bitmap? {
+        fun getBitmapFromView(view: View): Bitmap {
             if (view.background == null) view.setBackgroundColor(WHITE)
             val returnedBitmap = Bitmap.createBitmap(
                 view.width,
@@ -47,13 +47,13 @@ class Utility {
 
         fun savePDF(bitmap: Bitmap) {
             val document = Document()
-            PdfWriter.getInstance(document, FileOutputStream(getFile(false)))
-            document.open()
-            val stream = ByteArrayOutputStream()
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
-            val byteArray = stream.toByteArray()
-
             try {
+                PdfWriter.getInstance(document, FileOutputStream(getFile(false)))
+                document.open()
+                val stream = ByteArrayOutputStream()
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+                val byteArray = stream.toByteArray()
+
                 val image = Image.getInstance(byteArray)
                 val documentWidth: Float =
                     document.pageSize.width - document.leftMargin() - document.rightMargin()
@@ -62,8 +62,11 @@ class Utility {
                 image.scaleToFit(documentWidth, documentHeight)
                 document.add(image)
             } catch (e: Exception) {
+                print(e.toString())
+            } finally {
+                document.close()
             }
-            document.close()
+
         }
 
         private fun getFile(isImage: Boolean): File {

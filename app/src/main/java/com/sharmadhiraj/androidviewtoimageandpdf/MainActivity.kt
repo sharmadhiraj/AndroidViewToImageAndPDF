@@ -10,14 +10,17 @@ import android.widget.Toast.LENGTH_SHORT
 import androidx.appcompat.app.AppCompatActivity
 import com.sharmadhiraj.androidviewtoimageandpdf.Utility.Companion.getBitmapFromView
 import com.sharmadhiraj.androidviewtoimageandpdf.Utility.Companion.savePDF
-import kotlinx.android.synthetic.main.activity_main.*
+import com.sharmadhiraj.androidviewtoimageandpdf.databinding.ActivityMainBinding
 
 
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var binding: ActivityMainBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
@@ -28,22 +31,24 @@ class MainActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             R.id.action_export_as_image -> {
-                Utility.saveImage(getBitmapFromView(container)!!)
+                Utility.saveImage(getBitmapFromView(binding.container))
                 Toast.makeText(this, "Image successfully saved.", LENGTH_SHORT).show()
                 true
             }
+
             R.id.action_export_as_pdf -> {
                 val inflater =
                     this.getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater
-                val root = inflater.inflate(R.layout.activity_main, null)
+                val root = inflater.inflate(R.layout.activity_main, binding.container, false)
                 root.isDrawingCacheEnabled = true
                 val screen = getBitmapFromView(
                     this.window.findViewById(R.id.container)
                 )
-                savePDF(screen!!)
+                savePDF(screen)
                 Toast.makeText(this, "PDF successfully saved.", LENGTH_SHORT).show()
                 true
             }
+
             else -> super.onOptionsItemSelected(item)
         }
     }
