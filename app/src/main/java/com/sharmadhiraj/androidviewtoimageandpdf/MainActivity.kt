@@ -1,21 +1,20 @@
 package com.sharmadhiraj.androidviewtoimageandpdf
 
-import android.content.Context
+import android.app.Activity
+import android.content.Intent
+import android.content.Intent.EXTRA_TITLE
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
-import android.widget.Toast
-import android.widget.Toast.LENGTH_SHORT
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import com.sharmadhiraj.androidviewtoimageandpdf.Utility.Companion.getBitmapFromView
-import com.sharmadhiraj.androidviewtoimageandpdf.Utility.Companion.savePDF
 import com.sharmadhiraj.androidviewtoimageandpdf.databinding.ActivityMainBinding
-
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private val imageMime: String = "image/jpeg"
+    private val pdfMime: String = "application/pdf"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,21 +30,12 @@ class MainActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             R.id.action_export_as_image -> {
-                Utility.saveImage(getBitmapFromView(binding.container))
-                Toast.makeText(this, "Image successfully saved.", LENGTH_SHORT).show()
+                saveFileWithChooser(imageMime)
                 true
             }
 
             R.id.action_export_as_pdf -> {
-                val inflater =
-                    this.getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater
-                val root = inflater.inflate(R.layout.activity_main, binding.container, false)
-                root.isDrawingCacheEnabled = true
-                val screen = getBitmapFromView(
-                    this.window.findViewById(R.id.container)
-                )
-                savePDF(screen)
-                Toast.makeText(this, "PDF successfully saved.", LENGTH_SHORT).show()
+                saveFileWithChooser(pdfMime)
                 true
             }
 
@@ -53,4 +43,41 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun saveFileWithChooser(mimeType: String) {
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = mimeType
+            putExtra(
+                EXTRA_TITLE,
+                "export.${mimeType.split("/").last()}"
+            )
+        }
+        resultLauncher.launch(intent)
+    }
+
+    private val resultLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                result.data?.data?.let { uri ->
+                    val mimeType = contentResolver.getType(uri)
+                    mimeType?.let {
+                        when (it) {
+                            imageMime -> Utility.saveViewAsImage(
+                                this,
+                                uri,
+                                binding.container
+                            )
+
+                            pdfMime -> Utility.saveViewAsPdf(
+                                this,
+                                uri,
+                                binding.container
+                            )
+
+                            else -> println("Unknown file")
+                        }
+                    } ?: println("Unknown file")
+                }
+            }
+        }
 }

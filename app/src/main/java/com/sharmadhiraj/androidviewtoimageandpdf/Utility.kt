@@ -1,26 +1,28 @@
 package com.sharmadhiraj.androidviewtoimageandpdf
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Bitmap.CompressFormat
 import android.graphics.Bitmap.Config.ARGB_8888
 import android.graphics.Canvas
 import android.graphics.Color.WHITE
 import android.graphics.drawable.Drawable
-import android.os.Environment
+import android.net.Uri
+import android.util.Log
 import android.view.View
 import com.itextpdf.text.Document
 import com.itextpdf.text.Image
+import com.itextpdf.text.PageSize
 import com.itextpdf.text.pdf.PdfWriter
 import java.io.ByteArrayOutputStream
-import java.io.File
-import java.io.FileOutputStream
-import java.util.UUID
-
 
 class Utility {
 
     companion object {
 
-        fun getBitmapFromView(view: View): Bitmap {
+        private const val TAG = "ViewToImagePDF"
+
+        private fun getBitmapFromView(view: View): Bitmap {
             if (view.background == null) view.setBackgroundColor(WHITE)
             val returnedBitmap = Bitmap.createBitmap(
                 view.width,
@@ -34,24 +36,14 @@ class Utility {
             return returnedBitmap
         }
 
-        fun saveImage(bitmap: Bitmap) {
-            try {
-                val out = FileOutputStream(getFile(true))
-                bitmap.compress(Bitmap.CompressFormat.JPEG, 100, out)
-                out.flush()
-                out.close()
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
-
-        fun savePDF(bitmap: Bitmap) {
-            val document = Document()
-            try {
-                PdfWriter.getInstance(document, FileOutputStream(getFile(false)))
+        fun saveViewAsPdf(context: Context, uri: Uri, view: View): Boolean {
+            val document = Document(PageSize.A4)
+            return try {
+                PdfWriter.getInstance(document, context.contentResolver.openOutputStream(uri))
                 document.open()
                 val stream = ByteArrayOutputStream()
-                bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+                val bitmap = getBitmapFromView(view)
+                bitmap.compress(CompressFormat.PNG, 100, stream)
                 val byteArray = stream.toByteArray()
 
                 val image = Image.getInstance(byteArray)
@@ -61,22 +53,27 @@ class Utility {
                     document.pageSize.height - document.topMargin() - document.bottomMargin()
                 image.scaleToFit(documentWidth, documentHeight)
                 document.add(image)
+                true
             } catch (e: Exception) {
-                print(e.toString())
+                Log.e(TAG, "Error saving view as PDF", e)
+                false
             } finally {
                 document.close()
             }
-
         }
 
-        private fun getFile(isImage: Boolean): File {
-            val root: String = Environment.getExternalStorageDirectory().toString()
-            val myDir = File("$root/AndroidViewToImageAndPDF")
-            myDir.mkdirs()
-            return File(myDir, "${UUID.randomUUID()}." + if (isImage) "jpg" else "pdf")
+        fun saveViewAsImage(context: Context, uri: Uri, view: View): Boolean {
+            return try {
+                context.contentResolver.openOutputStream(uri)?.use { outputStream ->
+                    val bitmap = getBitmapFromView(view)
+                    bitmap.compress(CompressFormat.PNG, 100, outputStream)
+                    outputStream.flush()
+                    true
+                } ?: false
+            } catch (e: Exception) {
+                Log.e(TAG, "Error saving view as image", e)
+                false
+            }
         }
-
     }
-
 }
-
