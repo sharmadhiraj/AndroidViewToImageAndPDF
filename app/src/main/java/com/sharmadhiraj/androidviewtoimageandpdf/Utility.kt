@@ -3,13 +3,13 @@ package com.sharmadhiraj.androidviewtoimageandpdf
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Bitmap.CompressFormat
-import android.graphics.Bitmap.Config.ARGB_8888
 import android.graphics.Canvas
 import android.graphics.Color.WHITE
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.util.Log
 import android.view.View
+import androidx.core.graphics.createBitmap
 import com.itextpdf.text.Document
 import com.itextpdf.text.Image
 import com.itextpdf.text.PageSize
@@ -24,11 +24,7 @@ class Utility {
 
         private fun getBitmapFromView(view: View): Bitmap {
             if (view.background == null) view.setBackgroundColor(WHITE)
-            val returnedBitmap = Bitmap.createBitmap(
-                view.width,
-                view.height,
-                ARGB_8888
-            )
+            val returnedBitmap = createBitmap(view.width, view.height)
             val canvas = Canvas(returnedBitmap)
             val bgDrawable: Drawable = view.background
             bgDrawable.draw(canvas)

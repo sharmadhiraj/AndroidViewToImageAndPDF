@@ -1,6 +1,5 @@
 package com.sharmadhiraj.androidviewtoimageandpdf
 
-import android.app.Activity
 import android.content.Intent
 import android.content.Intent.EXTRA_TITLE
 import android.os.Bundle
@@ -57,7 +56,7 @@ class MainActivity : AppCompatActivity() {
 
     private val resultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
+            if (result.resultCode == RESULT_OK) {
                 result.data?.data?.let { uri ->
                     val mimeType = contentResolver.getType(uri)
                     mimeType?.let {
