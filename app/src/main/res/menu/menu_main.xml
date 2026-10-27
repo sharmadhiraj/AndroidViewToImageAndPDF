@@ -3,13 +3,23 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/action_export_as_image"
-        android:title="Export As Image"
+        android:id="@+id/action_share"
+        android:title="@string/action_share"
         app:showAsAction="never" />
 
     <item
-        android:id="@+id/action_export_as_pdf"
-        android:title="Export as PDF"
+        android:id="@+id/action_save_png"
+        android:title="@string/action_save_png"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_save_jpeg"
+        android:title="@string/action_save_jpeg"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_save_pdf"
+        android:title="@string/action_save_pdf"
         app:showAsAction="never" />
 
 </menu>
