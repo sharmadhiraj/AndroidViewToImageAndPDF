@@ -1,22 +1,34 @@
-# Android View To Image And PDF
+# Android View to Image and PDF
 
-This is an example Android app demonstrating how to export a specific view to an image or PDF.
+Export any Android `View` to a PNG, JPEG or multi-page PDF. Pure Kotlin on the Android SDK, **no third-party libraries**.
 
-## Overview
+<p align="center"><img src="docs/demo.gif" alt="Demo" width="300"></p>
 
-The main functionality resides in the `Utility` class, which contains two public functions:
+## Features
 
-* `saveViewAsPdf(context: Context, uri: Uri, view: View)`: Saves the given view as a PDF file.
-* `saveViewAsImage(context: Context, uri: Uri, view: View)`: Saves the given view as an image file.
+- Save a view as **PNG**, **JPEG** or **PDF**, or share it as an image
+- Long views are split into **A4 pages** in the PDF, text stays sharp (vector)
+- Uses the system file picker (`CreateDocument`), so no storage permission is needed
+- Built on `android.graphics.pdf.PdfDocument` and `Canvas`, nothing to add to your dependencies
 
-In the example project, the file location to save the exported view is chosen
-using `Intent.ACTION_CREATE_DOCUMENT`, allowing the user to select the location. The chosen URI is
-then passed to the utility functions.
+## Usage
 
-If you prefer to programmatically create the file without user interaction, you can generate a file
-URI and use that instead. However, you will need to handle the necessary permissions for file
-access.
+Copy [`ViewExporter.kt`](app/src/main/java/com/sharmadhiraj/androidviewtoimageandpdf/ViewExporter.kt) into your project:
+
+```kotlin
+ViewExporter.saveAsImage(context, uri, view, Bitmap.CompressFormat.PNG)
+ViewExporter.saveAsPdf(context, uri, view)
+val bitmap = ViewExporter.toBitmap(view)
+```
+
+Each save returns `true` on success. Get the `uri` from `ActivityResultContracts.CreateDocument`
+(see [`MainActivity.kt`](app/src/main/java/com/sharmadhiraj/androidviewtoimageandpdf/MainActivity.kt)),
+or from a `FileProvider` to share.
+
+## Build
+
+Open in Android Studio, or run `./gradlew assembleDebug` (JDK 17+, Android SDK 37).
 
 ## Feedback
 
-If you have any queries or feedback, please feel free to reach out!
+Issues and pull requests are welcome.
