@@ -69,3 +69,26 @@ lint/generated/
 lint/outputs/
 lint/tmp/
 # lint/reports/.DS_Store
+# Kept complete by wb project gitignore
+.DS_Store
+.idea/
+.history/
+/local.properties
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+*.jks
+*.keystore
+key.properties
+keystore.properties
+keystore-archive/
+*.p8
+*.p12
+*.mobileprovision
+*service-account*.json
+play-store-key.json
+.env
+.env.*
+!.env.example
